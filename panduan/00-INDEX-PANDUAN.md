@@ -24,6 +24,7 @@ Panduan ini disusun khusus untuk persiapan **LKS Web Technologies 2026** sesuai 
 | 8 | [08-PANDUAN-TEST-API-POSTMAN.md](./08-PANDUAN-TEST-API-POSTMAN.md) | Panduan langkah demi langkah uji 11 endpoint REST API di Postman beserta contoh JSON |
 | 9 | [09-STRUKTUR-BACKEND.md](./09-STRUKTUR-BACKEND.md) | Penjelasan lengkap struktur folder dan fungsi setiap file pada proyek `backend/` (Laravel) |
 | 10 | [10-STRUKTUR-FRONTEND.md](./10-STRUKTUR-FRONTEND.md) | Penjelasan lengkap struktur folder dan fungsi setiap file pada proyek `frontend/` (HTML/CSS/JS) |
+| 11 | [11-IMPORT-SQL-DATABASE-NAMA-BERBEDA.md](./11-IMPORT-SQL-DATABASE-NAMA-BERBEDA.md) | Cara export `.sql` dan import ke nama database berbeda pada project Laravel baru |
 
 ---
 
