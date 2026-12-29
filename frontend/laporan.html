@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Kerusakan — LAPAS (Lapor Sarpras)</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-brand">LAPAS — Lapor Sarpras</div>
+    <nav class="navbar-nav">
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="laporan.html" class="nav-link active">Laporan Kerusakan</a>
+      <span id="navUserName" class="nav-link" style="opacity:0.9;"></span>
+      <button type="button" onclick="handleLogout()" class="btn btn-sm btn-danger">Logout</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <div class="toolbar">
+        <div class="filter-group">
+          <div>
+            <label for="startDate" style="display:block;font-size:0.8rem;font-weight:600;">Dari Tanggal</label>
+            <input type="date" id="startDate" class="form-control">
+          </div>
+          <div>
+            <label for="endDate" style="display:block;font-size:0.8rem;font-weight:600;">Sampai Tanggal</label>
+            <input type="date" id="endDate" class="form-control">
+          </div>
+          <button type="button" id="btnFilter" class="btn">Filter</button>
+        </div>
+
+        <div class="filter-group">
+          <div>
+            <label for="searchInput" style="display:block;font-size:0.8rem;font-weight:600;">Pencarian</label>
+            <input type="text" id="searchInput" class="form-control" placeholder="Cari judul, lokasi, pelapor...">
+          </div>
+          <button type="button" id="btnOpenAdd" class="btn">+ Tambah Laporan</button>
+        </div>
+      </div>
+
+      <div id="pageAlert" class="alert hidden"></div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Judul</th>
+              <th>Kategori</th>
+              <th>Lokasi</th>
+              <th>Pelapor</th>
+              <th>Prioritas</th>
+              <th>Status</th>
+              <th>Tanggal</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="reportTableBody">
+            <tr>
+              <td colspan="9" style="text-align:center;">Memuat data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div id="paginationContainer" class="pagination"></div>
+    </div>
+  </main>
+
+  <!-- Modal Tambah / Edit Laporan (WAJIB Modal) -->
+  <div id="reportModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="reportModalTitle">Tambah Laporan Kerusakan</h3>
+        <button type="button" onclick="closeReportModal()" class="btn btn-sm btn-secondary">Tutup</button>
+      </div>
+
+      <div id="modalAlert" class="alert alert-error hidden"></div>
+
+      <form id="reportForm" novalidate>
+        <input type="hidden" id="reportId">
+
+        <div class="form-group">
+          <label for="categoryId">Kategori</label>
+          <select id="categoryId" class="form-control" required></select>
+        </div>
+
+        <div class="form-group">
+          <label for="title">Judul Kerusakan (maks 150 karakter)</label>
+          <input type="text" id="title" class="form-control" maxlength="150" required>
+        </div>
+
+        <div class="form-group">
+          <label for="location">Lokasi (maks 150 karakter)</label>
+          <input type="text" id="location" class="form-control" maxlength="150" required>
+        </div>
+
+        <div class="form-group">
+          <label for="reporterName">Nama Pelapor (maks 100 karakter)</label>
+          <input type="text" id="reporterName" class="form-control" maxlength="100" required>
+        </div>
+
+        <div class="form-group">
+          <label for="description">Deskripsi Kerusakan</label>
+          <textarea id="description" class="form-control" rows="3" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="priority">Prioritas</label>
+          <select id="priority" class="form-control" required>
+            <option value="LOW">LOW</option>
+            <option value="MEDIUM">MEDIUM</option>
+            <option value="HIGH">HIGH</option>
+          </select>
+        </div>
+
+        <div id="editOnlyFields" class="hidden">
+          <div class="form-group">
+            <label for="status">Status Penanganan</label>
+            <select id="status" class="form-control">
+              <option value="MENUNGGU">MENUNGGU</option>
+              <option value="DIPROSES">DIPROSES</option>
+              <option value="SELESAI">SELESAI</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="resolutionNote">Catatan Penanganan (Opsional)</label>
+            <textarea id="resolutionNote" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" onclick="closeReportModal()" class="btn btn-secondary">Batal</button>
+          <button type="submit" id="btnSaveReport" class="btn">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detail Laporan -->
+  <div id="detailModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Detail Laporan Kerusakan</h3>
+        <button type="button" onclick="closeDetailModal()" class="btn btn-sm btn-secondary">Tutup</button>
+      </div>
+      <div id="detailContent"></div>
+      <div class="modal-footer">
+        <button type="button" onclick="closeDetailModal()" class="btn btn-secondary">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Hapus -->
+  <div id="deleteModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>Konfirmasi Hapus</h3>
+        <button type="button" onclick="closeDeleteModal()" class="btn btn-sm btn-secondary">Tutup</button>
+      </div>
+      <p id="deleteConfirmText">Apakah Anda yakin ingin menghapus laporan ini?</p>
+      <div class="modal-footer">
+        <button type="button" onclick="closeDeleteModal()" class="btn btn-secondary">Batal</button>
+        <button type="button" id="btnConfirmDelete" class="btn btn-danger">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/config.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/laporan.js"></script>
+</body>
+</html>
